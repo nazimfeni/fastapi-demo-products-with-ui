@@ -1,11 +1,19 @@
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
-
+from fastapi.middleware.cors import CORSMiddleware
 from database import SessionLocal, engine, Base
 from database_models import Product
 from schemas import ProductCreate, ProductResponse
 
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+
+)
 
 # Create tables
 Base.metadata.create_all(bind=engine)
@@ -70,7 +78,7 @@ def get_product_by_id(id: int, db: Session = Depends(get_db)):
 
 
 # Create Product
-@app.post("/product", response_model=ProductResponse)
+@app.post("/products", response_model=ProductResponse)
 def create_product(product: ProductCreate, db: Session = Depends(get_db)):
 
     db_product = Product(
@@ -98,7 +106,7 @@ def create_product(product: ProductCreate, db: Session = Depends(get_db)):
 
 
 # Update Product
-@app.put("/product/{id}", response_model=ProductResponse)
+@app.put("/products/{id}", response_model=ProductResponse)
 def update_product(id: int, product: ProductCreate, db: Session = Depends(get_db)):
 
     db_product = db.query(Product).filter(Product.id == id).first()
@@ -137,7 +145,7 @@ def update_product(id: int, product: ProductCreate, db: Session = Depends(get_db
 
 
 # Delete Product
-@app.delete("/product/{id}")
+@app.delete("/products/{id}")
 def delete_product(id: int, db: Session = Depends(get_db)):
 
     product = db.query(Product).filter(Product.id == id).first()
