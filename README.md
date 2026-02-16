@@ -15,6 +15,7 @@ pip install sqlalchemy psycopg2
 To run the the backend server
 
 ```
+python -m venv myenv
 uvicorn main:app --reload
 
 ```
